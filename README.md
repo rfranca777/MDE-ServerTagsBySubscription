@@ -485,9 +485,11 @@ The script gracefully falls back to Azure CLI or MDE metadata discovery. This is
 
 | Project | Description | Link |
 |---|---|---|
-| **MDE-ServerTags** | ~~v2.2 engine~~ **[LEGACY — archived]** — superseded by this project | [GitHub](https://github.com/rfranca777/MDE-ServerTags) |
-| **MDE-DeviceGovernance** | Unified lifecycle engine (all types, Entra sync, 16-stage deploy) | [GitHub](https://github.com/rfranca777/MDE-DeviceGovernance) |
+| **MDE-DeviceGovernance** | 🏆 **Full enterprise governance platform** — unified lifecycle engine for all device types (servers + workstations), Entra ID group sync, Azure Automation runbooks, 16-stage deployer, webhook notifications. Use this when you need the complete solution. | [GitHub](https://github.com/rfranca777/MDE-DeviceGovernance) |
 | **MDE-PolicyAutomation** | Azure Policy automation for MDE | [GitHub](https://github.com/rfranca777/MDE-PolicyAutomation) |
+| **MDE-ServerTags** | ~~v2.2 engine~~ **[LEGACY — archived]** — superseded by this project | [GitHub](https://github.com/rfranca777/MDE-ServerTags) |
+
+> **This project (`MDE-ServerTagsBySubscription`) is the PS5.1-compatible, lightweight companion** for Windows Server environments where you only need subscription-based tagging without cloud dependencies. For the full enterprise governance stack, use **MDE-DeviceGovernance**.
 
 ---
 
