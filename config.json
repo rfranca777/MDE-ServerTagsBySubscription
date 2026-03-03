@@ -1,0 +1,58 @@
+{
+  "_version": "3.0.0",
+  "_project": "MDE-ServerTagsBySubscription",
+  "_doc": "https://github.com/rfranca777/MDE-ServerTagsBySubscription",
+
+  "Classification": {
+    "InactiveDaysThreshold": 30,
+    "ImpairedDaysThreshold": 7,
+    "EphemeralLifespanHours": 48,
+    "IncludeArc": true,
+    "VmssAutoExcludeEnabled": true
+  },
+
+  "Tags": {
+    "Duplicated":             "DUPLICATED",
+    "EphemeralInactive":      "EPHEMERAL_INACTIVE",
+    "ImpairedCommunication":  "IMPAIRED_COMMUNICATION",
+    "NoSubscription":         "NO_SUBSCRIPTION",
+    "Mismatched":             "MISMATCHED",
+    "Unknown":                "UNKNOWN"
+  },
+
+  "LegacyTagsToClean": [
+    "DUPLICADA_EXCLUIR",
+    "EFEMERO",
+    "INATIVO_40D",
+    "INATIVO_7D",
+    "REVIEW_NEEDED"
+  ],
+
+  "Files": {
+    "ExclusionTagsPath":       ".\\exclusion_tags.csv",
+    "SubscriptionMappingPath": ".\\config\\subscription_mapping.csv",
+    "ReportOutputPath":        ".\\reports"
+  },
+
+  "AutoDiscovery": {
+    "AutoDiscoverSubscriptions": true,
+    "SaveDiscoveredCsv": true,
+    "ExcludeSubscriptions": []
+  },
+
+  "Execution": {
+    "ReportOnly": true,
+    "GenerateHygieneReport": true,
+    "BulkBatchSize": 25,
+    "ApiCallIntervalMs": 500,
+    "MaxRetries": 4,
+    "BaseBackoffSeconds": 30
+  },
+
+  "Authentication": {
+    "_note": "Provide credentials via script parameters or Azure Automation variables. Do NOT store secrets here.",
+    "TenantId":   "<YOUR-TENANT-ID>",
+    "AppId":      "<YOUR-APP-ID>",
+    "AppSecret":  "<USE-PARAMETER-OR-AA-VARIABLE>"
+  }
+}

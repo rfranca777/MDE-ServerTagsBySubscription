@@ -1,0 +1,54 @@
+# ============================================================
+# MDE-ServerTagsBySubscription — .gitignore
+# ============================================================
+
+# Secrets & credentials
+*.secret
+*.key
+*.pfx
+*.pem
+*.env
+.env
+.env.*
+secrets.json
+credentials.json
+appsettings.local.json
+
+# Execution artifacts (reports, logs, temp CSVs)
+reports/
+logs/
+*.log
+*-Report-*.csv
+*-Log-*.csv
+ServerTags-*.csv
+ServerTags-*.log
+HygieneReport-*.csv
+
+# Auto-discovered subscription mapping (regenerated at runtime)
+# Comment this line if you want to commit a static mapping
+config/subscription_mapping.csv
+
+# PowerShell temp / test output
+*.tmp
+Test-Results-*.csv
+Test-Results-*.log
+
+# Windows artifacts
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# Editor artifacts
+.vscode/settings.json
+.vscode/launch.json
+*.swp
+*.swo
+*~
+
+# PSSession / PS artifacts
+*.psd1.bak
+*.ps1.bak
+
+# Zip packages
+*.zip

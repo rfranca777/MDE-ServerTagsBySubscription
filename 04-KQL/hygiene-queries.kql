@@ -1,0 +1,134 @@
+// =============================================================================
+// MDE-ServerTagsBySubscription v3.0.0 — KQL Hygiene Queries
+// GitHub: https://github.com/rfranca777/MDE-ServerTagsBySubscription
+//
+// Usage: Paste into Microsoft Defender portal (hunting) or Microsoft Sentinel
+//        Advanced Hunting for operational hygiene visibility.
+//
+// Queries:
+//   Query 1 — Current hygiene tag distribution (all managed tags per device)
+//   Query 2 — Duplicate machine detection (same hostname, multiple records)
+//   Query 3 — Temporal evolution (tag changes over the last 30 days)
+//
+// Table reference: DeviceInfo (MDE Advanced Hunting)
+// =============================================================================
+
+
+// =============================================================================
+// QUERY 1: Tag Distribution — Hygiene Status Snapshot
+// Shows all servers grouped by their current managed tag assignment.
+// Run this to get a quick operational health overview.
+// =============================================================================
+let managed_tags = dynamic([
+    "DUPLICATED",
+    "EPHEMERAL_INACTIVE",
+    "IMPAIRED_COMMUNICATION",
+    "NO_SUBSCRIPTION",
+    "MISMATCHED"
+]);
+DeviceInfo
+| where Timestamp > ago(1d)
+| where OSPlatform has "Server" or
+        OSPlatform has "Linux" or
+        OSPlatform has "Ubuntu" or
+        OSPlatform has "RedHat" or
+        OSPlatform has "CentOS" or
+        OSPlatform has "Debian"
+| summarize arg_max(Timestamp, *) by DeviceId
+| extend TagArray = split(tostring(AdditionalFields.machineTags), ",")
+| mv-expand Tag = TagArray to typeof(string)
+| extend Tag = trim(" ", Tag)
+| extend TagCategory = case(
+    Tag in (managed_tags), Tag,
+    isnotempty(Tag), "SUBSCRIPTION_TAG",
+    "NO_TAG"
+)
+| summarize
+    DeviceCount   = dcount(DeviceId),
+    DeviceNames   = make_set(DeviceName, 20)
+  by TagCategory
+| extend
+    HealthIndicator = case(
+        TagCategory == "DUPLICATED",           "🔴 Critical — stale record",
+        TagCategory == "EPHEMERAL_INACTIVE",   "🟠 Warning — inactive/ephemeral",
+        TagCategory == "IMPAIRED_COMMUNICATION","🟡 Warning — degraded comm",
+        TagCategory == "NO_SUBSCRIPTION",      "🟡 Review — not mapped to Azure",
+        TagCategory == "MISMATCHED",           "🟡 Review — hostname mismatch",
+        TagCategory == "SUBSCRIPTION_TAG",     "🟢 Healthy — subscription assigned",
+        "⚪ Unknown"
+    )
+| project TagCategory, DeviceCount, HealthIndicator, DeviceNames
+| order by DeviceCount desc
+
+
+// =============================================================================
+// QUERY 2: Duplicate Detection
+// Identifies servers where the same hostname appears multiple times in MDE.
+// These are candidates for DUPLICATED tag assignment.
+// =============================================================================
+DeviceInfo
+| where Timestamp > ago(1d)
+| where OSPlatform has "Server" or OSPlatform has "Linux"
+| summarize arg_max(Timestamp, *) by DeviceId
+| extend ShortName = tolower(extract("^([^.]+)", 1, DeviceName))
+| summarize
+    InstanceCount   = dcount(DeviceId),
+    DeviceIds       = make_set(DeviceId, 10),
+    OsPlatforms     = make_set(OSPlatform),
+    LastSeenDates   = make_set(Timestamp, 10),
+    HealthStatuses  = make_set(tostring(AdditionalFields.healthStatus), 10)
+  by ShortName
+| where InstanceCount > 1
+// Exclude VMSS patterns (legitimate duplicates)
+| where ShortName !matches regex @"_\d+$|\d{6}$|vmss|scaleset"
+| project ShortName, InstanceCount, OsPlatforms, HealthStatuses, DeviceIds, LastSeenDates
+| order by InstanceCount desc
+
+
+// =============================================================================
+// QUERY 3: Temporal Evolution — Tag Changes Over Last 30 Days
+// Shows which devices changed between managed tags in the last 30 days.
+// Useful for tracking hygiene improvement trends and detecting regressions.
+// =============================================================================
+let managed_tags = dynamic([
+    "DUPLICATED",
+    "EPHEMERAL_INACTIVE",
+    "IMPAIRED_COMMUNICATION",
+    "NO_SUBSCRIPTION",
+    "MISMATCHED"
+]);
+let today_snapshot = DeviceInfo
+    | where Timestamp > ago(1d)
+    | where OSPlatform has "Server" or OSPlatform has "Linux"
+    | summarize arg_max(Timestamp, *) by DeviceId
+    | extend TagArray = split(tostring(AdditionalFields.machineTags), ",")
+    | mv-expand CurrentTag = TagArray to typeof(string)
+    | extend CurrentTag = trim(" ", CurrentTag)
+    | where CurrentTag in (managed_tags)
+    | project DeviceId, DeviceName, CurrentTag;
+let month_ago_snapshot = DeviceInfo
+    | where Timestamp between (ago(31d) .. ago(29d))
+    | where OSPlatform has "Server" or OSPlatform has "Linux"
+    | summarize arg_max(Timestamp, *) by DeviceId
+    | extend TagArray = split(tostring(AdditionalFields.machineTags), ",")
+    | mv-expand PreviousTag = TagArray to typeof(string)
+    | extend PreviousTag = trim(" ", PreviousTag)
+    | where PreviousTag in (managed_tags)
+    | project DeviceId, PreviousTag;
+today_snapshot
+| join kind=leftouter month_ago_snapshot on DeviceId
+| extend
+    TagChanged   = CurrentTag != PreviousTag,
+    TagImproved  = (PreviousTag in ("DUPLICATED","EPHEMERAL_INACTIVE","IMPAIRED_COMMUNICATION")) and
+                   (CurrentTag !in ("DUPLICATED","EPHEMERAL_INACTIVE","IMPAIRED_COMMUNICATION")),
+    TagDegraded  = (CurrentTag in ("DUPLICATED","EPHEMERAL_INACTIVE","IMPAIRED_COMMUNICATION")) and
+                   (PreviousTag !in ("DUPLICATED","EPHEMERAL_INACTIVE","IMPAIRED_COMMUNICATION"))
+| summarize
+    TotalDevices  = dcount(DeviceId),
+    TagChanges    = countif(TagChanged   == true),
+    Improvements  = countif(TagImproved  == true),
+    Degradations  = countif(TagDegraded  == true),
+    NewDevices    = countif(isempty(PreviousTag))
+  by CurrentTag
+| extend TrendScore = Improvements - Degradations
+| order by TotalDevices desc
