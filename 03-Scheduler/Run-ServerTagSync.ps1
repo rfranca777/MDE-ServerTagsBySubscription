@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
     Run-ServerTagSync.ps1 — Daily orchestration wrapper for MDE-ServerTagsBySubscription.

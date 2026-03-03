@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
     Deploy-AA-Infrastructure.ps1 — Azure Automation Account + Runbook deployer

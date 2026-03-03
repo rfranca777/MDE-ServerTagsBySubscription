@@ -109,7 +109,7 @@
 
 ### Prerequisites
 
-- PowerShell 5.1 or higher
+- PowerShell 5.1 or higher (all scripts use **UTF-8 BOM** encoding — required for PS5 to parse Unicode characters correctly)
 - App Registration in Azure AD with `Machine.ReadWrite.All` permission (MDE API)
 - Optional: `Reader` RBAC role on Azure subscriptions (for ARM-based discovery)
 

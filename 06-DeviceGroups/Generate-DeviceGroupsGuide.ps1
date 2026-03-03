@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
     Generate-DeviceGroupsGuide.ps1 — HTML Device Groups guide generator

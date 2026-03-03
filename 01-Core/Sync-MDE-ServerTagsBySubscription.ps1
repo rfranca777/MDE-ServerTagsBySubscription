@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
     MDE-ServerTagsBySubscription v3.0.0 — Server Hygiene and Subscription Tagging Engine.

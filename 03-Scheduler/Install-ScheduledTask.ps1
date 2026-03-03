@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
     Install-ScheduledTask.ps1 — Windows Task Scheduler installer for daily MDE tag sync.

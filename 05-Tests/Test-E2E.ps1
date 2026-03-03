@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
     Test-E2E.ps1 — End-to-end and unit test suite for MDE-ServerTagsBySubscription v3.0.0
