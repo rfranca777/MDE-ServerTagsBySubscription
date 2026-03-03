@@ -450,7 +450,7 @@ The guide documents 5 hygiene groups + one group per subscription, with Dynamic 
 | DryRun switch | *(none)* | `-DryRun` switch |
 | Legacy cleanup | v1.x tags only | v2.x tags (DUPLICADA_EXCLUIR, EFEMERO, etc.) |
 
-Both projects are **independent and complementary**. v2.2 is the original field-tested delivery. v3.0 is the new spec-aligned project.
+> **v3.0.0 supersedes v2.2.0.** `MDE-ServerTagsBySubscription` is the consolidated successor — it unifies the classification logic from both `MDE-ServerTags` (v2.2) and the intermediate `MDE-ServerTags-BySubscription` development branch into a single, spec-aligned engine with full PS5 compatibility. The v2.2 repo is archived as **[LEGACY]**.
 
 ---
 
@@ -485,7 +485,7 @@ The script gracefully falls back to Azure CLI or MDE metadata discovery. This is
 
 | Project | Description | Link |
 |---|---|---|
-| **MDE-ServerTags** | Original v2.2 engine — all device types | [GitHub](https://github.com/rfranca777/MDE-ServerTags) |
+| **MDE-ServerTags** | ~~v2.2 engine~~ **[LEGACY — archived]** — superseded by this project | [GitHub](https://github.com/rfranca777/MDE-ServerTags) |
 | **MDE-DeviceGovernance** | Unified lifecycle engine (all types, Entra sync, 16-stage deploy) | [GitHub](https://github.com/rfranca777/MDE-DeviceGovernance) |
 | **MDE-PolicyAutomation** | Azure Policy automation for MDE | [GitHub](https://github.com/rfranca777/MDE-PolicyAutomation) |
 
